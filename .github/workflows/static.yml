@@ -22,11 +22,28 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Load Supabase configuration
+        env:
+          IMPERIUM_SUPABASE_CONFIG: ${{ secrets.AAAAAAAAAAAAAAA }}
+        run: |
+          node --input-type=module <<'NODE'
+          const raw = process.env.IMPERIUM_SUPABASE_CONFIG;
+          if (!raw) throw new Error('Repository secret AAAAAAAAAAAAAAA is missing.');
+          const config = JSON.parse(raw);
+          if (!config.url || !config.anonKey) {
+            throw new Error('Secret JSON must contain both "url" and "anonKey".');
+          }
+          const url = String(config.url).replace(/[\\r\\n]/g, '');
+          const anonKey = String(config.anonKey).replace(/[\\r\\n]/g, '');
+          if (!/^https:\\/\\//.test(url)) throw new Error('Supabase URL must start with https://');
+          if (!anonKey.startsWith('eyJ') && !anonKey.startsWith('sb_publishable_')) {
+            throw new Error('Use the Supabase publishable/anon key, never a service_role or secret key.');
+          }
+          const fs = await import('node:fs');
+          fs.appendFileSync(process.env.GITHUB_ENV, `VITE_SUPABASE_URL=${url}\\nVITE_SUPABASE_PUBLISHABLE_KEY=${anonKey}\\n`);
+          NODE
       - name: Build multiplayer client
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
