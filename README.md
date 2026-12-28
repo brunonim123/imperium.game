@@ -75,3 +75,10 @@ Features listed as future milestones are not currently implemented.
 ---
 
 An independent BRUNO AERO software project.
+
+
+## Expanded leadership simulation
+
+The national dashboard includes additional indicators for health, employment, environment, housing, happiness and governance. The policy agenda includes healthcare, housing, jobs and skills, clean energy, environmental protection, welfare, culture, institutional integrity, tourism and migration/integration alongside the original policy areas.
+
+**Firebase deployment note:** GitHub Pages deploys the frontend only. After changing `firestore.rules`, copy the complete file into Firebase Console → Firestore Database → Rules and publish it separately. The new policy actions and national indicators will be denied until those rules are published.
