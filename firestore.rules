@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function member(worldId) { return signedIn() && exists(/databases/$(database)/documents/worlds/$(worldId)/members/$(request.auth.uid)); }
-    function creator(worldId) { return signedIn() && getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == request.auth.uid; }
+    function creator(worldId) { return signedIn() && exists(/databases/$(database)/documents/worlds/$(worldId)) && get(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == request.auth.uid; }
     match /users/{uid} {
       allow read, create, update: if signedIn() && request.auth.uid == uid;
       allow delete: if false;
@@ -16,7 +16,7 @@ service cloud.firestore {
     match /worldInvites/{code} {
       allow get: if signedIn();
       allow list: if false;
-      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.worldId is string && getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.createdBy == request.auth.uid && getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.joinCode == code && request.resource.data.worldName == getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.name;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.worldId is string && get(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.createdBy == request.auth.uid && get(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.joinCode == code && request.resource.data.worldName == get(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.name;
       allow update, delete: if false;
     }
     match /worlds/{worldId} {
@@ -27,12 +27,12 @@ service cloud.firestore {
       allow delete: if false;
       match /members/{uid} {
         allow read: if member(worldId);
-        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && (getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == uid || (exists(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)) && get(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)).data.worldId == worldId && getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.status == 'lobby'));
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && (get(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == uid || (exists(/databases/$(database)/documents/worldInvites/$(get(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)) && get(/databases/$(database)/documents/worldInvites/$(get(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)).data.worldId == worldId && get(/databases/$(database)/documents/worlds/$(worldId)).data.status == 'lobby'));
         allow update, delete: if false;
       }
       match /nationOwners/{uid} {
         allow read: if member(worldId);
-        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.nationId is string && (creator(worldId) || member(worldId)) && existsAfter(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)) && getAfter(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)).data.ownerUid == uid;
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.nationId is string && (creator(worldId) || member(worldId)) && exists(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)) && get(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)).data.ownerUid == uid;
         allow update, delete: if false;
       }
       match /nations/{nationId} {
