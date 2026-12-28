@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function member(worldId) { return signedIn() && exists(/databases/$(database)/documents/worlds/$(worldId)/members/$(request.auth.uid)); }
+    function creator(worldId) { return signedIn() && get(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == request.auth.uid; }
+    match /users/{uid} {
+      allow read, create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+      match /worlds/{worldId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid && exists(/databases/$(database)/documents/worlds/$(worldId)/members/$(uid));
+        allow update, delete: if false;
+      }
+    }
+    match /worldInvites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.worldId is string;
+      allow update, delete: if false;
+    }
+    match /worlds/{worldId} {
+      allow get: if member(worldId);
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.name is string && request.resource.data.status == 'lobby';
+      allow update: if creator(worldId) && resource.data.status == 'lobby' && request.resource.data.status == 'active' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','startedAt','updatedAt']);
+      allow delete: if false;
+      match /members/{uid} {
+        allow read: if member(worldId);
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && (getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == uid || (exists(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)) && get(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)).data.worldId == worldId));
+        allow update, delete: if false;
+      }
+      match /nations/{nationId} {
+        allow read: if member(worldId);
+        allow create: if signedIn() && creator(worldId) && request.resource.data.name is string && (request.resource.data.ownerUid == null || request.resource.data.ownerUid == request.auth.uid);
+        allow update: if member(worldId) && resource.data.ownerUid == null && request.resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid','claimedAt']);
+        allow delete: if false;
+      }
+      match /events/{eventId} {
+        allow read: if member(worldId);
+        allow create: if signedIn() && creator(worldId) && request.resource.data.headline is string && request.resource.data.body is string;
+        allow update, delete: if false;
+      }
+      match /gameActions/{actionId} {
+        allow read: if member(worldId);
+        allow create: if member(worldId) && request.resource.data.userId == request.auth.uid && request.resource.data.nationId is string && get(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)).data.ownerUid == request.auth.uid && request.resource.data.action in ['services','infrastructure','education','research','trade','diplomacy'] && request.resource.data.status == 'submitted';
+        allow update, delete: if false;
+      }
+    }
+  }
+}
