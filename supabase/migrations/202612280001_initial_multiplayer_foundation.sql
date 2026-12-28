@@ -215,6 +215,7 @@ begin
   end;
   insert into public.policy_actions(world_id,nation_id,player_id,turn_number,policy,cost,result)
   values(n.world_id,n.id,uid,n.nation_turn,chosen_policy,cost,effects);
+  update public.worlds set turn_number=greatest(turn_number,new_turn) where id=n.world_id;
   update public.nations set
     confidence=least(100,confidence+coalesce((effects->>'confidence')::integer,0)),
     economy=least(100,economy+coalesce((effects->>'economy')::integer,0)),
