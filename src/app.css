@@ -23,3 +23,6 @@
 .panel{animation:panel-enter .45s ease both}
 @keyframes panel-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.flag-fields{grid-template-columns:1fr 1fr}.chat-form{grid-template-columns:1fr}.chat-form button{justify-self:start}}
+
+/* Expanded national leadership dashboard */
+.leader-dossier{margin:0 0 22px;background:linear-gradient(120deg,rgba(24,43,57,.7),rgba(11,17,23,.98))}.dossier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.dossier-grid>div{padding:14px;border:1px solid var(--line);background:#080e14;min-width:0}.dossier-grid span{display:block;font:9px var(--mono);letter-spacing:.08em;color:var(--muted);margin-bottom:8px}.dossier-grid b{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.policy small{max-width:470px}@media(max-width:760px){.dossier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.dossier-grid{grid-template-columns:1fr 1fr;gap:7px}.dossier-grid>div{padding:10px}}
