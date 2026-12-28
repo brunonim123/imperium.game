@@ -30,6 +30,11 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && (getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == uid || (exists(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)) && get(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)).data.worldId == worldId && getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.status == 'lobby'));
         allow update, delete: if false;
       }
+      match /nationOwners/{uid} {
+        allow read: if member(worldId);
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.nationId is string && (creator(worldId) || member(worldId)) && existsAfter(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)) && getAfter(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)).data.ownerUid == uid;
+        allow update, delete: if false;
+      }
       match /nations/{nationId} {
         allow read: if member(worldId);
         allow create: if signedIn() && creator(worldId) && request.resource.data.name is string && (request.resource.data.ownerUid == null || request.resource.data.ownerUid == request.auth.uid);
