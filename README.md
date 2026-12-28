@@ -2,104 +2,74 @@
 
 **Rule. Build. Strategise. Empower.**
 
-IMPERIUM.GAME is an independent multiplayer strategy simulation about governing fictional nations in a shared, persistent world.
+IMPERIUM.GAME is an independent multiplayer strategy simulation about governing fictional nations in shared, persistent worlds.
 
-## Current development status
+## Current status
 
-**Multiplayer foundation in development.** The repository now contains a Supabase-backed browser client, an initial PostgreSQL migration, account flows, world creation/joining, nation claiming, policy-action RPCs and realtime subscriptions. It is not yet a completed or production-ready game.
+The frontend is migrating from Supabase to Firebase. The Firebase foundation includes email/password authentication, persistent profiles, world creation, invitation-code joining, nation claiming, shared world reads, realtime listeners and policy-proposal records.
+
+This is an early development foundation, not a completed or production-ready game. Policy proposals are recorded but do not yet change national statistics.
 
 ## Architecture
 
-- **Client:** Vite, HTML, CSS and JavaScript.
-- **Accounts:** Supabase Auth.
-- **Persistent data:** Supabase PostgreSQL.
-- **Authoritative game actions:** PostgreSQL RPC functions with server-side validation and row locking.
-- **Live world updates:** Supabase Realtime.
-- **Hosting:** GitHub Pages through GitHub Actions.
+- Client: Vite, HTML, CSS and JavaScript.
+- Accounts: Firebase Authentication.
+- Persistent data: Cloud Firestore.
+- Live updates: Firestore realtime listeners.
+- Access control: Firestore Security Rules in `firestore.rules`.
+- Hosting: GitHub Pages through GitHub Actions.
+- Firebase project: `imperiumgame-c45a6`.
 
-## Setup from scratch
+The Firebase Web configuration in `src/firebase.js` is public client configuration. Never place service-account credentials or private server keys in this repository.
 
-### 1. Supabase database
+## Firebase setup
 
-Open your Supabase project and go to **SQL Editor → New query**. Copy and run the complete migration:
+1. Register the Firebase Web App named `IMPERIUM.GAME`.
+2. In Authentication → Settings → Authorized domains, add `brunonim123.github.io`.
+3. Ensure Email/Password sign-in is enabled.
+4. Open Firestore Database → Rules.
+5. Review and publish the rules in `firestore.rules`.
+6. Keep the project on Spark unless you explicitly decide otherwise.
 
-`supabase/migrations/202612280001_initial_multiplayer_foundation.sql`
+Do not use Firebase App Hosting. GitHub Pages remains the website host.
 
-It creates:
-- Player profiles linked to Supabase Auth
-- Shared worlds and invitation codes
-- World membership and player roles
-- Fictional nations and ownership
-- Policy action history and world news
-- Row-level security policies
-- Validated functions for creating worlds, joining worlds, claiming nations, starting worlds and submitting policy actions
-- Realtime publication entries for shared world data
+## Current game foundation
 
-The migration is intended for a fresh Supabase project. Review it before running it if you have existing tables or policies in this project.
+- Email/password registration and sign-in.
+- Password reset.
+- Persistent user profiles.
+- Create a world with an eight-character invitation code.
+- Join a lobby using an invitation code.
+- Four fictional nations per new world.
+- Claim an available nation.
+- World creator can start the world.
+- Persistent world, nation, membership and event documents.
+- Realtime listeners for world, nation, event and action changes.
+- Policy proposals recorded in the shared world.
 
-### 2. GitHub Actions secrets
+## Important security and Spark-plan limitations
 
-In the GitHub repository, open **Settings → Secrets and variables → Actions**. Keep the existing secret named `AAAAAAAAAAAAAAA`. Edit its value and paste one JSON object containing your Supabase Project URL and publishable/anon key:
+Firestore rules prevent ordinary clients from directly editing national statistics or another player's nation. Nation claims are checked against the current unclaimed state. Policy proposals are stored as immutable records.
 
-```json
-{
-  "url": "https://YOUR-PROJECT-REF.supabase.co",
-  "anonKey": "YOUR-SUPABASE-PUBLISHABLE-OR-LEGACY-ANON-KEY"
-}
-```
+A browser-only application cannot securely calculate and apply competitive game outcomes. Fully authoritative economic processing, scheduled turns, automated events and robust anti-cheat require trusted server-side processing. Firebase Cloud Functions generally require the Blaze plan. Do not assume client-side code or Firestore rules can replace that server.
 
-Replace both example values with the real values from your Supabase project. Do not include a service-role or secret key.
+The current implementation therefore records policy proposals without applying their economic effects. This is deliberate until a trusted processing architecture is available.
 
-Never add a Supabase secret/service-role key to the browser or repository.
+## GitHub Pages
 
-### 3. Deploy
+The GitHub Actions workflow builds the Vite app and deploys `dist` to GitHub Pages. No Supabase repository secret is required.
 
-A push to `main` installs dependencies, builds the Vite client and deploys the `dist` folder to GitHub Pages. The repository Pages source should be set to **GitHub Actions**.
+## Future milestones
 
-### 4. Local development
+- Trusted policy-action processing.
+- Turn scheduler and world calendar.
+- Economic model and public finance.
+- Diplomacy, treaties, alliances and trade.
+- Elections and government institutions.
+- World events and historical records.
+- Moderation, reporting, automated tests, backup and monitoring.
 
-Install Node.js 22 or later, then run:
-
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
-
-Fill in the two public Supabase values in `.env.local`. For Windows PowerShell, copy the file with `Copy-Item .env.example .env.local`.
-
-## Current game systems
-
-- Email/password registration and sign-in
-- Create a persistent world with an invitation code
-- Join an existing world by code
-- Four fictional nations per new world
-- Claim an ungoverned nation
-- Start a world as its creator
-- Six abstract policy choices with server-validated costs and effects
-- Persistent nation statistics and action history
-- World event/news feed
-- Realtime subscriptions for nation, world and event changes
-
-## Not implemented yet
-
-- A complete turn scheduler or world calendar
-- Diplomacy, trade agreements and alliances between players
-- Elections, parties, laws and detailed government institutions
-- Full economic model, population, resources and infrastructure chains
-- AI-generated events and moderation controls
-- Admin dashboard, reporting and player moderation
-- Automated integration tests, load tests, backups and production monitoring
-
-These are future milestones, not features to assume are already working.
-
-## Design principles
-
-- Entirely fictional countries, events and statistics.
-- Transparent, understandable strategy mechanics.
-- Server-authoritative actions; clients cannot directly write game-state tables.
-- Least-privilege database access and row-level security.
-- Clearly distinguish implemented features from future plans.
+Features listed as future milestones are not currently implemented.
 
 ---
 
