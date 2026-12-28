@@ -36,7 +36,6 @@ async function resolveTurn(){
   ]);
   const nationMap=new Map(nationSnap.docs.map(s=>[s.id,{id:s.id,...s.data()}]));
   const pending=actionSnap.docs.filter(s=>s.data().status==='submitted'&&Number(s.data().turnNumber)===currentTurn);
-  if(!pending.length)throw new Error('There are no policy proposals waiting for this turn.');
   const effects={
     services:{cost:180,confidence:6,economy:1},
     infrastructure:{cost:220,infrastructure:8,economy:2},
