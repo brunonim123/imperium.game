@@ -2,60 +2,98 @@
 
 **Rule. Build. Strategise. Empower.**
 
-IMPERIUM.GAME is an independent strategy-game project exploring the systems, choices and trade-offs involved in governing a fictional country and participating in an interconnected world.
+IMPERIUM.GAME is an independent multiplayer strategy simulation about governing fictional nations in a shared, persistent world.
 
-## Project status
+## Current development status
 
-**Early development — public browser prototype.**
+**Multiplayer foundation in development.** The repository now contains a Supabase-backed browser client, an initial PostgreSQL migration, account flows, world creation/joining, nation claiming, policy-action RPCs and realtime subscriptions. It is not yet a completed or production-ready game.
 
-Play the current build: https://brunonim123.github.io/imperium.game/
+## Architecture
 
-The first browser prototype is now published through GitHub Pages. It is a single-player demonstration used to explore the core decision loop. It is not a multiplayer game, does not have online accounts, and does not use live political or economic data. Future pushes to the `main` branch are published automatically through GitHub Actions.
+- **Client:** Vite, HTML, CSS and JavaScript.
+- **Accounts:** Supabase Auth.
+- **Persistent data:** Supabase PostgreSQL.
+- **Authoritative game actions:** PostgreSQL RPC functions with server-side validation and row locking.
+- **Live world updates:** Supabase Realtime.
+- **Hosting:** GitHub Pages through GitHub Actions.
 
-## Initial direction
+## Setup from scratch
 
-The long-term concept is a multiplayer geopolitical strategy simulation in which players lead fictional countries and navigate:
+### 1. Supabase database
 
-- Governance, institutions and public policy
-- National budgets, economic development and infrastructure
-- Education, research and technological progress
-- Trade, diplomacy and international cooperation
-- Public confidence, stability and competing national priorities
-- A changing simulated world with AI-assisted events as a future research direction
+Open your Supabase project and go to **SQL Editor → New query**. Copy and run the complete migration:
 
-The emphasis is on strategic decision-making, systems thinking and the consequences of policy choices. Any security or conflict-related themes will remain abstract game systems rather than real-world operational guidance.
+`supabase/migrations/202612280001_initial_multiplayer_foundation.sql`
 
-## First prototype
+It creates:
+- Player profiles linked to Supabase Auth
+- Shared worlds and invitation codes
+- World membership and player roles
+- Fictional nations and ownership
+- Policy action history and world news
+- Row-level security policies
+- Validated functions for creating worlds, joining worlds, claiming nations, starting worlds and submitting policy actions
+- Realtime publication entries for shared world data
 
-The initial browser prototype focuses on:
-- Selecting a fictional nation
-- Reviewing a compact national dashboard
-- Choosing policy priorities
-- Spending a limited fictional budget
-- Advancing turns and observing simulated outcomes
+The migration is intended for a fresh Supabase project. Review it before running it if you have existing tables or policies in this project.
 
-All values and events are fictional and simplified for gameplay.
+### 2. GitHub Actions secrets
 
-## Run locally
+In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Add:
 
-Open `index.html` in a modern browser. The prototype uses plain HTML, CSS and JavaScript and requires no installation or server.
+- `VITE_SUPABASE_URL`: your Supabase Project URL.
+- `VITE_SUPABASE_PUBLISHABLE_KEY`: your Supabase publishable key (or legacy anon key).
 
-## Roadmap
+Never add a Supabase secret/service-role key to the browser or repository.
 
-1. Establish the core game identity and design principles.
-2. Build a stable single-player decision loop.
-3. Expand the fictional world, institutions and policy systems.
-4. Add save/load and richer scenario design.
-5. Research a safe, age-appropriate architecture for future online multiplayer.
-6. Explore AI-assisted world events only after the core simulation is reliable.
+### 3. Deploy
 
-## Project principles
+A push to `main` installs dependencies, builds the Vite client and deploys the `dist` folder to GitHub Pages. The repository Pages source should be set to **GitHub Actions**.
 
-- Clearly distinguish implemented features from future ambitions.
-- Keep the world fictional and the simulation transparent.
-- Prioritise accessible design and understandable mechanics.
-- Avoid presenting simplified game outputs as real-world forecasts.
-- Do not collect personal data in the initial prototype.
+### 4. Local development
+
+Install Node.js 22 or later, then run:
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Fill in the two public Supabase values in `.env.local`. For Windows PowerShell, copy the file with `Copy-Item .env.example .env.local`.
+
+## Current game systems
+
+- Email/password registration and sign-in
+- Create a persistent world with an invitation code
+- Join an existing world by code
+- Four fictional nations per new world
+- Claim an ungoverned nation
+- Start a world as its creator
+- Six abstract policy choices with server-validated costs and effects
+- Persistent nation statistics and action history
+- World event/news feed
+- Realtime subscriptions for nation, world and event changes
+
+## Not implemented yet
+
+- A complete turn scheduler or world calendar
+- Diplomacy, trade agreements and alliances between players
+- Elections, parties, laws and detailed government institutions
+- Full economic model, population, resources and infrastructure chains
+- AI-generated events and moderation controls
+- Admin dashboard, reporting and player moderation
+- Automated integration tests, load tests, backups and production monitoring
+
+These are future milestones, not features to assume are already working.
+
+## Design principles
+
+- Entirely fictional countries, events and statistics.
+- Transparent, understandable strategy mechanics.
+- Server-authoritative actions; clients cannot directly write game-state tables.
+- Least-privilege database access and row-level security.
+- Clearly distinguish implemented features from future plans.
 
 ---
 
