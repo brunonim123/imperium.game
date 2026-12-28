@@ -45,15 +45,16 @@ Do not use Firebase App Hosting. GitHub Pages remains the website host.
 - World creator can start the world.
 - Persistent world, nation, membership and event documents.
 - Realtime listeners for world, nation, event and action changes.
-- Policy proposals recorded in the shared world.
+- One policy proposal per player per turn.
+- Host-resolved turns with treasury costs, recurring national income and policy effects.
+- National indicators for confidence, economy, infrastructure, research, diplomacy, stability, education, technology, resources and civic security.
+- Tax-rate decisions and resource/civic/electoral policy options.
 
 ## Important security and Spark-plan limitations
 
-Firestore rules prevent ordinary clients from directly editing national statistics or another player's nation. Nation claims are checked against the current unclaimed state. Policy proposals are stored as immutable records.
+Firestore rules prevent ordinary clients from directly editing national statistics or another player's nation. Nation claims are checked against the current unclaimed state. Policy proposals are stored as per-player, per-turn records and resolved by the world creator. The current simulation applies policy effects to national indicators, updates treasury income and advances the world turn.
 
-A browser-only application cannot securely calculate and apply competitive game outcomes. Fully authoritative economic processing, scheduled turns, automated events and robust anti-cheat require trusted server-side processing. Firebase Cloud Functions generally require the Blaze plan. Do not assume client-side code or Firestore rules can replace that server.
-
-The current implementation therefore records policy proposals without applying their economic effects. This is deliberate until a trusted processing architecture is available.
+The current free-plan implementation uses the world creator as the turn host. The host's browser processes submitted policies, applies deterministic rules and writes the next turn. Firestore rules restrict which documents and fields can change, but this is not equivalent to a trusted server: a malicious world creator could manipulate outcomes. Fully authoritative processing, reliable scheduled turns while every player is offline, automated AI events and robust anti-cheat require a trusted server-side service. Firebase Cloud Functions generally require the Blaze plan. Do not upgrade billing unless you explicitly choose to.
 
 ## GitHub Pages
 
