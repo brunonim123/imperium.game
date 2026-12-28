@@ -16,7 +16,7 @@ service cloud.firestore {
     match /worldInvites/{code} {
       allow get: if signedIn();
       allow list: if false;
-      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.worldId is string;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid && request.resource.data.worldId is string && getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.createdBy == request.auth.uid && getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.joinCode == code && request.resource.data.worldName == getAfter(/databases/$(database)/documents/worlds/$(request.resource.data.worldId)).data.name;
       allow update, delete: if false;
     }
     match /worlds/{worldId} {
@@ -27,7 +27,7 @@ service cloud.firestore {
       allow delete: if false;
       match /members/{uid} {
         allow read: if member(worldId);
-        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && (getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == uid || (exists(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)) && get(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)).data.worldId == worldId));
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && (getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.createdBy == uid || (exists(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)) && get(/databases/$(database)/documents/worldInvites/$(getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.joinCode)).data.worldId == worldId && getAfter(/databases/$(database)/documents/worlds/$(worldId)).data.status == 'lobby'));
         allow update, delete: if false;
       }
       match /nations/{nationId} {
