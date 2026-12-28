@@ -8,7 +8,7 @@ IMPERIUM.GAME is an independent multiplayer strategy simulation about governing 
 
 The frontend is migrating from Supabase to Firebase. The Firebase foundation includes email/password authentication, persistent profiles, world creation, invitation-code joining, nation claiming, shared world reads, realtime listeners and policy-proposal records.
 
-This is an early development foundation, not a completed or production-ready game. Policy proposals are recorded but do not yet change national statistics.
+This is an early playable foundation, not a completed or production-ready game. Players can submit one policy each turn; the world creator resolves the turn and applies its simulation effects.
 
 ## Architecture
 
@@ -52,7 +52,7 @@ Do not use Firebase App Hosting. GitHub Pages remains the website host.
 
 ## Important security and Spark-plan limitations
 
-Firestore rules prevent ordinary clients from directly editing national statistics or another player's nation. Nation claims are checked against the current unclaimed state. Policy proposals are stored as per-player, per-turn records and resolved by the world creator. The current simulation applies policy effects to national indicators, updates treasury income and advances the world turn.
+Firestore rules prevent ordinary clients from directly editing national statistics or another player's nation. Nation claims are checked against the current unclaimed state. Policy proposals are stored as per-player, per-turn records and resolved by the world creator. The current simulation applies policy effects to national indicators, updates treasury income and advances the world turn. A turn can also advance when nobody submits a policy, allowing the treasury income cycle to continue.
 
 The current free-plan implementation uses the world creator as the turn host. The host's browser processes submitted policies, applies deterministic rules and writes the next turn. Firestore rules restrict which documents and fields can change, but this is not equivalent to a trusted server: a malicious world creator could manipulate outcomes. Fully authoritative processing, reliable scheduled turns while every player is offline, automated AI events and robust anti-cheat require a trusted server-side service. Firebase Cloud Functions generally require the Blaze plan. Do not upgrade billing unless you explicitly choose to.
 
