@@ -39,10 +39,16 @@ The migration is intended for a fresh Supabase project. Review it before running
 
 ### 2. GitHub Actions secrets
 
-In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Add:
+In the GitHub repository, open **Settings → Secrets and variables → Actions**. Keep the existing secret named `AAAAAAAAAAAAAAA`. Edit its value and paste one JSON object containing your Supabase Project URL and publishable/anon key:
 
-- `VITE_SUPABASE_URL`: your Supabase Project URL.
-- `VITE_SUPABASE_PUBLISHABLE_KEY`: your Supabase publishable key (or legacy anon key).
+```json
+{
+  "url": "https://YOUR-PROJECT-REF.supabase.co",
+  "anonKey": "YOUR-SUPABASE-PUBLISHABLE-OR-LEGACY-ANON-KEY"
+}
+```
+
+Replace both example values with the real values from your Supabase project. Do not include a service-role or secret key.
 
 Never add a Supabase secret/service-role key to the browser or repository.
 
