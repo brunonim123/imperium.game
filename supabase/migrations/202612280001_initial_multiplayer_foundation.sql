@@ -142,6 +142,11 @@ begin
     case nation_type when 'industry' then 43 when 'research' then 55 when 'trade' then 68 else 52 end,
     case nation_type when 'industry' then 1100 when 'research' then 950 when 'trade' then 1050 else 1000 end)
   returning * into new_nation;
+  insert into public.nations(world_id,name,archetype,government,confidence,economy,infrastructure,research,diplomacy,treasury)
+  values
+    (new_world.id,'Vesper','industry','Industrial Federation',55,68,59,32,43,1100),
+    (new_world.id,'Caelus','research','Research Commonwealth',59,48,42,72,55,950),
+    (new_world.id,'Meridian','trade','Maritime Union',61,62,48,40,68,1050);
   return jsonb_build_object('world_id',new_world.id,'join_code',new_world.join_code,'nation_id',new_nation.id);
 end;
 $$;
@@ -248,3 +253,19 @@ begin
     end if;
   end loop;
 end $$;
+
+
+create or replace function public.start_world(target_world uuid)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare uid uuid := (select auth.uid());
+begin
+  if uid is null then raise exception 'You must sign in first'; end if;
+  if not exists(select 1 from public.worlds where id=target_world and created_by=uid and status='lobby') then
+    raise exception 'Only the world creator can start a lobby world';
+  end if;
+  update public.worlds set status='active' where id=target_world;
+end;
+$$;
+revoke all on function public.start_world(uuid) from public;
+grant execute on function public.start_world(uuid) to authenticated;
