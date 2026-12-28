@@ -46,6 +46,11 @@ service cloud.firestore {
         allow create: if signedIn() && creator(worldId) && request.resource.data.headline is string && request.resource.data.body is string;
         allow update, delete: if false;
       }
+      match /chat/{messageId} {
+        allow read: if member(worldId);
+        allow create: if member(worldId) && request.resource.data.uid == request.auth.uid && request.resource.data.username is string && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500 && request.resource.data.keys().hasOnly(['uid','username','nationName','text','createdAt']);
+        allow update, delete: if false;
+      }
       match /gameActions/{actionId} {
         allow read: if member(worldId);
         allow create: if member(worldId) && request.resource.data.userId == request.auth.uid && request.resource.data.nationId is string && get(/databases/$(database)/documents/worlds/$(worldId)/nations/$(request.resource.data.nationId)).data.ownerUid == request.auth.uid && request.resource.data.action in ['services','infrastructure','education','research','trade','diplomacy'] && request.resource.data.status == 'submitted';
