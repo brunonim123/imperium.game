@@ -6,9 +6,11 @@ IMPERIUM.GAME is an independent strategy-game project exploring the systems, cho
 
 ## Project status
 
-**Early development — first browser prototype.**
+**Early development — public browser prototype.**
 
-The repository has just been established. The current build is a small, local, single-player prototype used to explore the core decision loop. It is not yet a multiplayer game, does not have online accounts, and does not use live political or economic data.
+Play the current build: https://brunonim123.github.io/imperium.game/
+
+The first browser prototype is now published through GitHub Pages. It is a single-player demonstration used to explore the core decision loop. It is not a multiplayer game, does not have online accounts, and does not use live political or economic data. Future pushes to the `main` branch are published automatically through GitHub Actions.
 
 ## Initial direction
 
