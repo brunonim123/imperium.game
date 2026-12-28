@@ -33,9 +33,9 @@ jobs:
           if (!config.url || !config.anonKey) {
             throw new Error('Secret JSON must contain both "url" and "anonKey".');
           }
-          const url = String(config.url).replace(/[\\r\\n]/g, '');
-          const anonKey = String(config.anonKey).replace(/[\\r\\n]/g, '');
-          if (!/^https:\\/\\//.test(url)) throw new Error('Supabase URL must start with https://');
+          const url = String(config.url).trim();
+          const anonKey = String(config.anonKey).trim();
+          if (!url.startsWith('https://')) throw new Error('Supabase URL must start with https://');
           if (!anonKey.startsWith('eyJ') && !anonKey.startsWith('sb_publishable_')) {
             throw new Error('Use the Supabase publishable/anon key, never a service_role or secret key.');
           }
